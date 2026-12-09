@@ -101,6 +101,13 @@ export function snapshot(s: EngineState, now: number): Snapshot {
   };
 }
 
+/** Seconds before a segment change during which the visual change alert is shown. */
+export const CHANGE_WINDOW_MS = 5000;
+
+/** True in the last few seconds before a change to another segment (not while paused). */
+export const isChangeWindow = (snap: Snapshot) =>
+  !snap.paused && !snap.finished && snap.next != null && snap.segRemainingMs > 0 && snap.segRemainingMs <= CHANGE_WINDOW_MS;
+
 export function pause(s: EngineState, now: number): EngineState {
   if (s.pausedAt != null) return s;
   return { ...s, pausedAt: now };

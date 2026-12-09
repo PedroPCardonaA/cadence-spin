@@ -70,7 +70,9 @@ export function scalePlan(plan: Pick<Plan, 'segments'>, minutes: number): Segmen
 
   const mainTarget = target - totalSeconds(fixed);
   const mainBase = totalSeconds(main);
-  const reps = Math.max(1, Math.round(mainTarget / mainBase));
+  // A single-segment main block (e.g. a steady ride) stretches instead of repeating, so it stays
+  // one continuous effort without fake segment changes.
+  const reps = main.length === 1 ? 1 : Math.max(1, Math.round(mainTarget / mainBase));
   const factor = mainTarget / (reps * mainBase);
 
   const repeated: Segment[] = [];

@@ -10,6 +10,7 @@ import { useSession } from '../../store/session';
 import { useSettings } from '../../store/settings';
 import { IntensityStrip } from '../../ui/Charts';
 import { Icon } from '../../ui/Icon';
+import { RiderFigure } from '../../ui/RiderFigure';
 import { Button, Card, LargeHeader, Row, Screen, SectionTitle, SegmentedControl, Stepper } from '../../ui/Layout';
 import { Tap } from '../../ui/Pressable';
 import { Text } from '../../ui/Text';
@@ -119,8 +120,8 @@ export default function SetupScreen() {
               value={formatClock(s.seconds)}
               last={i === segments.length - 1}
               left={
-                <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name={s.position === 'standing' ? 'up' : 'down'} size={16} color={c.accent} />
+                <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+                  <RiderFigure position={s.position} size={24} />
                 </View>
               }
             />

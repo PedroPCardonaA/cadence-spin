@@ -72,6 +72,13 @@ export const PRESETS: Plan[] = [
     ],
   },
   {
+    id: 'preset-steady',
+    name: 'Steady Ride',
+    description: 'One continuous effort at the same cadence and resistance. Find your rhythm and hold it.',
+    isPreset: true,
+    segments: [warmup(), s('st', 'Steady', 1200, [85, 95], 5), cooldown()],
+  },
+  {
     id: 'preset-recovery',
     name: 'Recovery Ride',
     description: 'Easy spinning to loosen the legs.',

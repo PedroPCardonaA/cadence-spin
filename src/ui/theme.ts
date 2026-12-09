@@ -14,6 +14,12 @@ const light = {
   accentSoft: 'rgba(0,122,255,0.14)',
   danger: '#FF3B30',
   onAccent: '#FFFFFF',
+  /** Resistance going up (change alert). */
+  warn: '#FF9500',
+  warnSoft: 'rgba(255,149,0,0.14)',
+  /** Resistance going down (change alert). */
+  ease: '#34C759',
+  easeSoft: 'rgba(52,199,89,0.14)',
 };
 
 const dark: typeof light = {
@@ -30,6 +36,10 @@ const dark: typeof light = {
   accentSoft: 'rgba(10,132,255,0.22)',
   danger: '#FF453A',
   onAccent: '#FFFFFF',
+  warn: '#FF9F0A',
+  warnSoft: 'rgba(255,159,10,0.2)',
+  ease: '#30D158',
+  easeSoft: 'rgba(48,209,88,0.2)',
 };
 
 export type Colors = typeof light;

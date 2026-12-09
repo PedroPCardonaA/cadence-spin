@@ -1,4 +1,4 @@
-import { createEngine, newCueTracker, nextCues, pause, resume, skip, snapshot, summarize, trackerAt, type Cue, type CueOptions } from '../lib/engine';
+import { createEngine, isChangeWindow, newCueTracker, nextCues, pause, resume, skip, snapshot, summarize, trackerAt, type Cue, type CueOptions } from '../lib/engine';
 import type { Segment } from '../lib/types';
 
 const seg = (id: string, seconds: number, resistance: number, position: 'seated' | 'standing' = 'seated', rpm: [number, number] = [80, 90]): Segment => ({
@@ -123,5 +123,16 @@ describe('cues', () => {
     expect(r.cues).toEqual([]);
     const later = nextCues(r.tracker, snapshot(e, T0 + 57_000));
     expect(later.cues.map((c) => c.type)).toEqual(['count']);
+  });
+
+  it('opens the change window in the last 5 s before a change, not while paused or on the last segment', () => {
+    const e = createEngine(segs, T0);
+    expect(isChangeWindow(snapshot(e, T0 + 54_000))).toBe(false);
+    expect(isChangeWindow(snapshot(e, T0 + 55_500))).toBe(true);
+    expect(isChangeWindow(snapshot(e, T0 + 59_900))).toBe(true);
+    expect(isChangeWindow(snapshot(e, T0 + 60_100))).toBe(false);
+    expect(isChangeWindow(snapshot(pause(e, T0 + 57_000), T0 + 58_000))).toBe(false);
+    // Last segment: there is nothing to change to.
+    expect(isChangeWindow(snapshot(e, T0 + 177_000))).toBe(false);
   });
 });

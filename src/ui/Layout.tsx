@@ -248,7 +248,7 @@ export function Stepper({
 export function MetricPill({ label, value }: { label: string; value: string }) {
   const { c } = useTheme();
   return (
-    <View style={{ flex: 1, backgroundColor: c.fill, borderRadius: 12, paddingVertical: space(2.5), paddingHorizontal: space(3), alignItems: 'center' }}>
+    <View style={{ flex: 1, backgroundColor: c.fill, borderRadius: 12, paddingVertical: space(2.5), paddingHorizontal: space(3), alignItems: 'center', justifyContent: 'center' }}>
       <Text variant="title2" tabular>
         {value}
       </Text>

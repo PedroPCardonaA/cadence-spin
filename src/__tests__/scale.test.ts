@@ -34,6 +34,15 @@ describe('scalePlan', () => {
     expect(totalSeconds(segs)).toBe(600);
   });
 
+  it('keeps a steady ride as one continuous main block at any length', () => {
+    const steady = PRESETS.find((p) => p.id === 'preset-steady')!;
+    for (const minutes of [20, 30, 45, 60, 90]) {
+      const main = scalePlan(steady, minutes).filter((s) => s.role === 'main');
+      expect(main).toHaveLength(1);
+      expect(main[0].rpm).toEqual([85, 95]);
+    }
+  });
+
   it('handles a plan with only main segments', () => {
     const segs = scalePlan({ segments: [{ ...PRESETS[1].segments[1] }] }, 15);
     expect(totalSeconds(segs)).toBe(900);
