@@ -146,6 +146,9 @@ export default function SessionScreen() {
   const active = useSession((s) => s.active);
   const { togglePause, skip, stop, toggleCues } = useSession.getState();
   const cueMode = useSettings((s) => s.cueMode);
+  // Space left for the ring once everything else is laid out; the ring shrinks to fit it so the
+  // controls and End session never get pushed under the navigation bar.
+  const [ringBox, setRingBox] = useState<{ w: number; h: number } | null>(null);
 
   // Session ended without being saved (too short) → back to plans. Saved sessions are routed
   // to their summary by the root layout.
@@ -159,7 +162,8 @@ export default function SessionScreen() {
   const syncKey = ringSync(snap, engine);
   if (inPip) return <PipView snap={snap} syncKey={syncKey} />;
 
-  const ring = Math.min(width - space(12), 340, height * 0.42);
+  const ring = Math.max(140, Math.min(width - space(12), 340, ringBox ? Math.min(ringBox.w, ringBox.h) : height * 0.42));
+  const compact = height < 760;
   const seg = snap.segment;
   const zone = hrZone(seg);
   const alert = isChangeWindow(snap);
@@ -171,7 +175,7 @@ export default function SessionScreen() {
     ]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top + space(2), paddingBottom: insets.bottom + space(4), paddingHorizontal: space(5) }}>
+    <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top + space(2), paddingBottom: Math.max(insets.bottom, space(4)) + space(3), paddingHorizontal: space(5) }}>
       {/* Top bar */}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Tap onPress={() => router.navigate('/')} hitSlop={10} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c.fill, alignItems: 'center', justifyContent: 'center' }}>
@@ -193,7 +197,13 @@ export default function SessionScreen() {
       </View>
 
       {/* Ring with the pedal-tempo marker */}
-      <View style={{ alignItems: 'center', justifyContent: 'center', marginTop: space(4) }}>
+      <View
+        style={{ flex: 1, minHeight: 140, alignItems: 'center', justifyContent: 'center', marginTop: space(compact ? 2 : 4) }}
+        onLayout={(e) => {
+          const { width: w, height: h } = e.nativeEvent.layout;
+          if (!ringBox || Math.abs(ringBox.w - w) > 1 || Math.abs(ringBox.h - h) > 1) setRingBox({ w, h });
+        }}
+      >
         <CadenceRing
           size={ring}
           stroke={12}
@@ -213,14 +223,16 @@ export default function SessionScreen() {
           <Text variant="subhead" weight="semibold" color="accent" tabular>
             {seg.rpm[0]}–{seg.rpm[1]} rpm
           </Text>
-          <Text variant="footnote" color="secondary" tabular>
-            {snap.paused ? 'Paused' : `${formatClock(snap.totalRemainingMs / 1000)} left in ride`}
-          </Text>
+          {snap.paused ? (
+            <Text variant="footnote" color="secondary">
+              Paused
+            </Text>
+          ) : null}
         </CadenceRing>
       </View>
 
       {/* Metrics, replaced by the change alert in the last seconds of a segment */}
-      <View style={{ height: 96, marginTop: space(4) }}>
+      <View style={{ height: compact ? 84 : 96, marginTop: space(compact ? 3 : 4) }}>
         {alert && snap.next ? (
           <Animated.View key={`alert-${snap.index}`} entering={FadeInDown.duration(250)} exiting={FadeOut.duration(200)} style={{ flex: 1 }}>
             <ChangeAlert current={seg} next={snap.next} remainingMs={snap.segRemainingMs} />
@@ -244,27 +256,40 @@ export default function SessionScreen() {
       </View>
 
       {/* Up next + timeline */}
-      <Card style={{ marginTop: space(3) }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: space(3) }}>
-          <Text variant="footnote" color="secondary" numberOfLines={1} style={{ flex: 1 }}>
-            {snap.next
-              ? `Next  ·  ${snap.next.name} ${formatClock(snap.next.seconds)} · R${snap.next.resistance} · ${posLabel(snap.next.position)}`
-              : 'Last segment — finish strong'}
+      {/* Ride map: whole-ride progress with the active segment */}
+      <Card style={{ marginTop: space(3), paddingVertical: space(compact ? 3 : 4) }}>
+        <Text variant="footnote" color="secondary" numberOfLines={1} style={{ marginBottom: space(2) }}>
+          {snap.next
+            ? `Next  ·  ${snap.next.name} ${formatClock(snap.next.seconds)} · R${snap.next.resistance} · ${posLabel(snap.next.position)}`
+            : 'Last segment — finish strong'}
+        </Text>
+        <IntensityStrip segments={engine.segments} width={width - space(18)} height={compact ? 24 : 28} progress={snap.progress} activeIndex={snap.index} />
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: space(2) }}>
+          <Text variant="caption" color="secondary" tabular style={{ flex: 1 }}>
+            {formatClock(snap.planElapsedMs / 1000)} done
+          </Text>
+          <Text variant="caption" weight="semibold" tabular>
+            {Math.floor(snap.progress * 100)}%
+          </Text>
+          <Text variant="caption" color="secondary" tabular style={{ flex: 1, textAlign: 'right' }}>
+            {formatClock(snap.totalRemainingMs / 1000)} left
           </Text>
         </View>
-        <IntensityStrip segments={engine.segments} width={width - space(18)} height={28} progress={snap.progress} activeIndex={snap.index} />
       </Card>
 
-      <View style={{ flex: 1 }} />
-
       {/* Controls */}
-      <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-around' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-around', marginTop: space(compact ? 3 : 5) }}>
         <RoundButton icon={cueMode === 'voice' ? 'voice' : 'quiet'} label={cueMode === 'voice' ? 'Voice' : 'Quiet'} onPress={toggleCues} size={56} />
-        <RoundButton icon={snap.paused ? 'play' : 'pause'} onPress={togglePause} size={84} primary />
+        <RoundButton icon={snap.paused ? 'play' : 'pause'} onPress={togglePause} size={compact ? 72 : 84} primary />
         <RoundButton icon="skip" label="Skip" onPress={skip} size={56} />
       </View>
-      <Tap onPress={confirmStop} style={{ alignSelf: 'center', marginTop: space(4), padding: space(2) }}>
-        <Text color="danger" weight="medium">
+      <Tap
+        haptic="medium"
+        onPress={confirmStop}
+        style={{ alignSelf: 'center', marginTop: space(compact ? 3 : 4), height: 44, paddingHorizontal: space(6), borderRadius: 22, backgroundColor: c.dangerSoft, flexDirection: 'row', alignItems: 'center', gap: space(2) }}
+      >
+        <Icon name="stop" size={16} color={c.danger} />
+        <Text color="danger" weight="semibold">
           End session
         </Text>
       </Tap>

@@ -20,3 +20,12 @@ export function hrZone(seg: Pick<Segment, 'resistance' | 'rpm'>): HrZone {
   const zone = Math.min(5, Math.max(1, raw)) as HrZone['zone'];
   return { zone, pct: BANDS[zone] };
 }
+
+export type PlanEffort = 'Easy' | 'Moderate' | 'Hard';
+
+/** Rough difficulty of a plan from its hardest main block (warm-up and cool-down ignored). */
+export function planEffort(segments: Pick<Segment, 'resistance' | 'role'>[]): PlanEffort {
+  const main = segments.filter((s) => s.role === 'main');
+  const peak = Math.max(0, ...(main.length ? main : segments).map((s) => s.resistance));
+  return peak >= 8 ? 'Hard' : peak >= 6 ? 'Moderate' : 'Easy';
+}

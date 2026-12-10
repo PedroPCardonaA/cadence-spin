@@ -13,6 +13,7 @@ const light = {
   accent: '#007AFF',
   accentSoft: 'rgba(0,122,255,0.14)',
   danger: '#FF3B30',
+  dangerSoft: 'rgba(255,59,48,0.12)',
   onAccent: '#FFFFFF',
   /** Resistance going up (change alert). */
   warn: '#FF9500',
@@ -35,6 +36,7 @@ const dark: typeof light = {
   accent: '#0A84FF',
   accentSoft: 'rgba(10,132,255,0.22)',
   danger: '#FF453A',
+  dangerSoft: 'rgba(255,69,58,0.2)',
   onAccent: '#FFFFFF',
   warn: '#FF9F0A',
   warnSoft: 'rgba(255,159,10,0.2)',

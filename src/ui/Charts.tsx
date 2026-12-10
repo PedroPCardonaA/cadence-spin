@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import Animated, { cancelAnimation, Easing, useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated';
 import { View, useWindowDimensions } from 'react-native';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 import type { Segment } from '../lib/types';
 import { Tap } from './Pressable';
 import { Text } from './Text';
@@ -76,34 +76,46 @@ export function ProgressRing({
  * Elevation-profile style preview of a plan: width ∝ duration, height ∝ resistance.
  * Standing segments are full accent, seated ones softer. Optional progress dims the past.
  */
+/**
+ * Segment bars sized by duration, heights by resistance. With `progress` (0..1) it becomes a ride
+ * map: done bars are solid, the active one fills up to a playhead, upcoming bars are dimmed.
+ */
 export function IntensityStrip({ segments, height = 36, width, progress, activeIndex }: { segments: Segment[]; height?: number; width: number; progress?: number; activeIndex?: number }) {
   const { c } = useTheme();
   const total = segments.reduce((a, s) => a + s.seconds, 0) || 1;
   const gap = segments.length > 40 ? 0.5 : 1.5;
+  const live = progress != null;
+  const head = live ? Math.min(width, Math.max(0, progress * width)) : 0;
+  const top = live ? 6 : 0; // room for the playhead dot
   // Left edge of each bar = sum of the previous segments' widths.
   const starts = segments.map((_, i) => (segments.slice(0, i).reduce((a, s) => a + s.seconds, 0) / total) * width);
   return (
-    <Svg width={width} height={height}>
+    <Svg width={width} height={height + top}>
       {segments.map((s, i) => {
         const x = starts[i];
         const w = Math.max(1, (s.seconds / total) * width - gap);
         const h = Math.max(3, (s.resistance / 10) * height);
         const rx = Math.min(2.5, w / 2);
-        const past = progress != null && (x + w) / width <= progress;
-        const isActive = activeIndex === i;
+        const y = top + height - h;
+        if (!live) {
+          const isActive = activeIndex === i;
+          return <Rect key={s.id + i} x={x} y={y} width={w} height={h} rx={rx} fill={c.accent} opacity={isActive ? 1 : s.position === 'standing' ? 0.9 : 0.5} />;
+        }
+        const filled = Math.min(w, Math.max(0, head - x));
+        const dim = s.position === 'standing' ? 0.4 : 0.25;
         return (
-          <Rect
-            key={s.id + i}
-            x={x}
-            y={height - h}
-            width={w}
-            height={h}
-            rx={rx}
-            fill={c.accent}
-            opacity={isActive ? 1 : past ? 0.25 : s.position === 'standing' ? 0.9 : 0.5}
-          />
+          <G key={s.id + i}>
+            {filled < w ? <Rect x={x} y={y} width={w} height={h} rx={rx} fill={c.accent} opacity={activeIndex === i ? dim + 0.15 : dim} /> : null}
+            {filled > 0 ? <Rect x={x} y={y} width={filled} height={h} rx={Math.min(rx, filled / 2)} fill={c.accent} /> : null}
+          </G>
         );
       })}
+      {live ? (
+        <G>
+          <Rect x={Math.min(width - 2, Math.max(0, head - 1))} y={top - 2} width={2} height={height + 2} rx={1} fill={c.text} />
+          <Circle cx={Math.min(width - 4, Math.max(4, head))} cy={4} r={4} fill={c.text} />
+        </G>
+      ) : null}
     </Svg>
   );
 }
