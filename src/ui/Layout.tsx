@@ -14,13 +14,17 @@ export function Screen({ children, scroll = true, ...rest }: { children: ReactNo
     return <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>{children}</View>;
   }
   return (
-    <ScrollView
-      {...rest}
-      style={{ flex: 1, backgroundColor: c.bg }}
-      contentContainerStyle={[{ paddingTop: insets.top + space(2), paddingBottom: insets.bottom + space(28), paddingHorizontal: space(4) }, rest.contentContainerStyle]}
-    >
-      {children}
-    </ScrollView>
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <ScrollView
+        {...rest}
+        style={{ flex: 1 }}
+        contentContainerStyle={[{ paddingTop: insets.top + space(2), paddingBottom: insets.bottom + space(28), paddingHorizontal: space(4) }, rest.contentContainerStyle]}
+      >
+        {children}
+      </ScrollView>
+      {/* Keeps scrolled content from running under the status bar. */}
+      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: c.bg }} />
+    </View>
   );
 }
 

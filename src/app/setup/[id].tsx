@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Alert, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DURATION_OPTIONS } from '../../data/presets';
 import { deletePlan, getPlan, savePlan } from '../../db/plans';
 import { newSeed, RANDOM_PLAN_ID, randomSegments } from '../../lib/random';
@@ -22,6 +23,7 @@ export default function SetupScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const plan = useMemo(() => getPlan(id), [id]);
   const { c } = useTheme();
+  const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const lastMinutes = useSettings((s) => s.lastMinutes);
   const setSettings = useSettings((s) => s.set);
@@ -162,7 +164,7 @@ export default function SetupScreen() {
           bottom: 0,
           paddingHorizontal: space(4),
           paddingTop: space(3),
-          paddingBottom: space(8),
+          paddingBottom: Math.max(insets.bottom, space(3)) + space(3),
           backgroundColor: c.bg,
           borderTopWidth: 0.5,
           borderTopColor: c.separator,

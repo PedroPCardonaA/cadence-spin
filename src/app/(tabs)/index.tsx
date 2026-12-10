@@ -82,24 +82,24 @@ function QuickStart() {
   const { c } = useTheme();
   return (
     <Tap onPress={() => router.push(`/setup/${RANDOM_PLAN_ID}`)} haptic="medium" style={{ marginTop: space(4) }}>
-      <View style={{ backgroundColor: c.accent, borderRadius: 20, padding: space(5), overflow: 'hidden' }}>
-        {/* Soft decorative rings */}
-        <View style={{ position: 'absolute', right: -40, top: -40, width: 160, height: 160, borderRadius: 80, borderWidth: 18, borderColor: 'rgba(255,255,255,0.10)' }} />
-        <View style={{ position: 'absolute', right: 30, bottom: -60, width: 110, height: 110, borderRadius: 55, borderWidth: 12, borderColor: 'rgba(255,255,255,0.08)' }} />
-        <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="shuffle" color="#fff" />
-        </View>
-        <Text variant="title2" color="onAccent" style={{ marginTop: space(4) }}>
-          Surprise ride
-        </Text>
-        <Text variant="subhead" color="onAccent" style={{ opacity: 0.85, marginTop: 2 }}>
-          A new mix of climbs, sprints and tempo every time
-        </Text>
-        <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: space(1), marginTop: space(4), backgroundColor: '#fff', borderRadius: 999, paddingVertical: space(2), paddingLeft: space(4), paddingRight: space(3) }}>
-          <Text weight="semibold" style={{ color: c.accent }}>
-            Start
-          </Text>
-          <Icon name="chevron" size={16} color={c.accent} />
+      <View style={{ backgroundColor: c.accent, borderRadius: 20, padding: space(4), overflow: 'hidden' }}>
+        {/* Soft decorative ring */}
+        <View style={{ position: 'absolute', right: -36, top: -50, width: 140, height: 140, borderRadius: 70, borderWidth: 16, borderColor: 'rgba(255,255,255,0.10)' }} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
+          <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="shuffle" color="#fff" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text variant="headline" color="onAccent">
+              Surprise ride
+            </Text>
+            <Text variant="footnote" color="onAccent" numberOfLines={2} style={{ opacity: 0.85, marginTop: 2 }}>
+              A new mix of climbs, sprints and tempo
+            </Text>
+          </View>
+          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="play" size={20} color={c.accent} />
+          </View>
         </View>
       </View>
     </Tap>
@@ -141,7 +141,7 @@ function WeekCard({ rows, now }: { rows: SessionRow[]; now: number }) {
       <View style={{ flexDirection: 'row' }}>
         <Stat value={String(week.length)} label={week.length === 1 ? 'ride' : 'rides'} />
         <Stat value={String(minutes)} label="minutes" />
-        <Stat value={String(streak)} label={streak === 1 ? 'day streak' : 'days streak'} />
+        <Stat value={String(streak)} label="day streak" />
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: space(4) }}>
         {days.map((d, i) => {

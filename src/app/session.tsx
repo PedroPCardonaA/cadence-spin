@@ -103,7 +103,7 @@ function FigurePill({ label, children }: { label: string; children: ReactNode })
   return (
     <View style={{ flex: 1, backgroundColor: c.fill, borderRadius: 12, paddingVertical: space(2.5), paddingHorizontal: space(2), alignItems: 'center', justifyContent: 'center' }}>
       {children}
-      <Text variant="caption" color="secondary" numberOfLines={1} style={{ marginTop: 2 }}>
+      <Text variant="caption" color="secondary" numberOfLines={1} adjustsFontSizeToFit style={{ marginTop: 2 }}>
         {label}
       </Text>
     </View>
@@ -162,8 +162,14 @@ export default function SessionScreen() {
   const syncKey = ringSync(snap, engine);
   if (inPip) return <PipView snap={snap} syncKey={syncKey} />;
 
-  const ring = Math.max(140, Math.min(width - space(12), 340, ringBox ? Math.min(ringBox.w, ringBox.h) : height * 0.42));
   const compact = height < 760;
+  // Before the first measurement (and right after a resize) use the space left by everything
+  // else on screen, so the first frame never pushes the controls off the bottom.
+  const estimate = height - insets.top - insets.bottom - (compact ? 440 : 500);
+  const ring = Math.max(130, Math.min(width - space(12), 340, ringBox ? Math.min(ringBox.w, ringBox.h) : estimate));
+  // Text inside the ring scales with it so it never collides with the ring on short screens.
+  const nameSize = Math.round(Math.min(22, Math.max(15, ring * 0.075)));
+  const rpmSize = Math.round(Math.min(15, Math.max(12, ring * 0.05)));
   const seg = snap.segment;
   const zone = hrZone(seg);
   const alert = isChangeWindow(snap);
@@ -198,7 +204,7 @@ export default function SessionScreen() {
 
       {/* Ring with the pedal-tempo marker */}
       <View
-        style={{ flex: 1, minHeight: 140, alignItems: 'center', justifyContent: 'center', marginTop: space(compact ? 2 : 4) }}
+        style={{ flex: 1, minHeight: 130, alignItems: 'center', justifyContent: 'center', marginTop: space(compact ? 2 : 4) }}
         onLayout={(e) => {
           const { width: w, height: h } = e.nativeEvent.layout;
           if (!ringBox || Math.abs(ringBox.w - w) > 1 || Math.abs(ringBox.h - h) > 1) setRingBox({ w, h });
@@ -214,13 +220,13 @@ export default function SessionScreen() {
           running={!snap.paused}
           alert={alert}
         >
-          <Text variant="title2" numberOfLines={1} style={{ marginBottom: space(0.5) }}>
+          <Text variant="title2" numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: nameSize, lineHeight: nameSize * 1.25, maxWidth: ring * 0.62, marginBottom: space(0.5) }}>
             {seg.name}
           </Text>
           <Text tabular style={{ fontFamily: fonts.light, fontSize: ring * 0.21, letterSpacing: -2, lineHeight: ring * 0.25, color: snap.paused ? c.secondary : c.text }}>
             {formatClock(snap.segRemainingMs / 1000)}
           </Text>
-          <Text variant="subhead" weight="semibold" color="accent" tabular>
+          <Text variant="subhead" weight="semibold" color="accent" tabular style={{ fontSize: rpmSize, lineHeight: rpmSize * 1.3 }}>
             {seg.rpm[0]}–{seg.rpm[1]} rpm
           </Text>
           {snap.paused ? (
